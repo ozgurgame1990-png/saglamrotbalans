@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sağlam Rot Balans</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* Tek sütun: tabela, giriş formu, arama, stok listesi. Geniş ekranda form solda. */
+:root{color-scheme:dark;--bg:#0c0c0d;--panel:#17171a;--line:#2e2e33;--fg:#f4f1ec;--dim:#a19d96;--orange:#ff7a00;--ink:#140a00;--red:#ff6b5e;
+--head:"Barlow Condensed","Arial Narrow",sans-serif;--body:Barlow,system-ui,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font:16px/1.45 var(--body)}
+.wrap{max-width:1040px;margin:0 auto;padding-block:20px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;padding-bottom:14px}
+h1{margin:0;font:800 clamp(36px,8vw,58px)/.95 var(--head);text-transform:uppercase}
+h1 span{color:var(--orange)}
+header p{margin:6px 0 0;color:var(--dim)}
+.total{font:800 40px/1 var(--head);color:var(--orange);font-variant-numeric:tabular-nums;text-align:right}
+.total small{display:block;font:500 14px var(--body);color:var(--dim)}
+nav{display:flex;gap:6px;margin-bottom:14px}
+nav button[aria-pressed=true]{background:var(--orange);border-color:var(--orange);color:var(--ink)}
+#lock{display:grid;grid-template-columns:1fr 1fr auto auto;gap:6px;margin-bottom:14px;padding:12px;align-items:center}
+#lock[hidden]{display:none}
+#lock p{grid-column:1/-1;margin:0;font-size:14px}
+input[type=password],input[type=email]{width:100%;min-width:0;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:4px;padding:10px;font:500 17px var(--body)}
+.musteri .grid{grid-template-columns:minmax(0,1fr)}
+.tread{height:14px;margin-bottom:20px;background:repeating-linear-gradient(115deg,var(--orange) 0 12px,transparent 12px 24px)}
+.grid{display:grid;gap:20px}
+@media(min-width:800px){.grid{grid-template-columns:340px minmax(0,1fr);align-items:start}}
+main,form{min-width:0}
+form{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--orange);padding:16px;display:grid;gap:14px}
+h2{margin:0;font:800 24px var(--head);text-transform:uppercase}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+legend,label.f{display:block;font-weight:600;font-size:14px;color:var(--dim);margin-bottom:5px;padding:0}
+input[type=text],input[type=number],input[type=search]{width:100%;min-width:0;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:4px;padding:10px;font:500 17px var(--body)}
+.size{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:6px;align-items:center}
+.size input{text-align:center}
+.size b{font:800 20px var(--head);color:var(--orange)}
+.check{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px;color:var(--dim)}
+input[type=checkbox],input[type=radio]{accent-color:var(--orange)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{flex:1;position:relative}
+.seg input{position:absolute;opacity:0}
+.seg span{display:block;text-align:center;white-space:nowrap;border:1px solid var(--line);border-radius:4px;padding:9px 6px;cursor:pointer;font-weight:600}
+.seg input:checked+span{background:var(--orange);border-color:var(--orange);color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:600 15px var(--body);border-radius:4px;border:1px solid var(--line);background:transparent;color:var(--fg);padding:8px 12px;cursor:pointer;min-height:40px}
+button.main{background:var(--orange);border-color:var(--orange);color:var(--ink);font:800 21px var(--head);text-transform:uppercase;padding:11px}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible,.seg input:focus-visible+span{outline:2px solid var(--fg);outline-offset:2px}
+#msg{margin:0;min-height:1.4em;font-size:14px}
+.err{color:var(--red)}
+.tools{display:grid;gap:10px;margin-bottom:12px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:12px 14px;display:flex;flex-wrap:wrap;gap:10px 16px;justify-content:space-between;align-items:center}
+.olcu{font:800 30px/1 var(--head);font-variant-numeric:tabular-nums}
+.marka{font-weight:600;margin-top:4px}
+.tag{display:inline-block;border:1px solid var(--orange);color:var(--orange);border-radius:3px;padding:0 6px;font-size:13px;margin-right:6px}
+.meta{color:var(--dim);font-size:14px}
+.acts{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.qty{font:800 28px var(--head);min-width:2.4em;text-align:center;color:var(--orange)}
+.zero .olcu,.zero .marka{color:var(--dim)}
+.danger{border-color:var(--red);color:var(--red)}
+.empty{border:1px dashed var(--line);padding:28px 16px;text-align:center;color:var(--dim)}
+</style>
+</head>
+<body style="margin:0">
+
+<div class="wrap">
+<header>
+  <div><h1>Sağlam <span>Rot Balans</span></h1><p id="sub">Çıkma lastik stoğu</p></div>
+  <div class="total" id="totalbox" hidden><span id="total">–</span><small id="kinds">adet lastik</small></div>
+</header>
+<div class="tread" aria-hidden="true"></div>
+<nav id="nav" aria-label="Ekran seçimi" hidden>
+  <button type="button" data-v="yonetim">Yönetim girişi</button>
+  <button type="button" data-v="musteri">Müşteri ekranı</button>
+</nav>
+<form id="lock" novalidate hidden>
+  <input type="email" id="mail" autocomplete="username" placeholder="E-posta" aria-label="Yönetici e-postası">
+  <input type="password" id="pin" autocomplete="current-password" placeholder="Şifre" aria-label="Yönetim şifresi">
+  <button type="submit">Giriş</button>
+  <button type="button" id="nolock">Vazgeç</button>
+  <p id="pinmsg" class="err" role="status"></p>
+</form>
+<div class="grid">
+<form id="form" novalidate hidden>
+  <h2 id="ftitle">Lastik girişi</h2>
+  <fieldset><legend>Ölçü (genişlik / yanak / jant)</legend>
+    <div class="size">
+      <input type="number" id="en" inputmode="numeric" placeholder="205" aria-label="Genişlik">
+      <b>/</b>
+      <input type="number" id="yanak" inputmode="numeric" placeholder="55" aria-label="Yanak oranı">
+      <b>R</b>
+      <input type="number" id="jant" inputmode="decimal" step="0.5" placeholder="16" aria-label="Jant çapı">
+    </div>
+    <label class="check"><input type="checkbox" id="ticari"> Ticari lastik (C)</label>
+  </fieldset>
+  <fieldset><legend>Mevsim</legend>
+    <div class="seg">
+      <label><input type="radio" name="mevsim" value="Yazlık"><span>Yazlık</span></label>
+      <label><input type="radio" name="mevsim" value="Kışlık"><span>Kışlık</span></label>
+      <label><input type="radio" name="mevsim" value="4 Mevsim"><span>4 Mevsim</span></label>
+    </div>
+  </fieldset>
+  <div><label class="f" for="marka">Marka</label>
+    <input type="text" id="marka" list="markalar" maxlength="40" autocomplete="off" placeholder="Örn. Lassa">
+    <datalist id="markalar"></datalist></div>
+  <div class="two">
+    <div><label class="f" for="adet">Adet</label><input type="number" id="adet" inputmode="numeric" min="0" value="1"></div>
+    <div><label class="f" for="raf">Raf / yer</label><input type="text" id="raf" maxlength="30" placeholder="İsteğe bağlı"></div>
+  </div>
+  <button class="main" id="save" type="submit" disabled>Stoğa ekle</button>
+  <button type="button" id="cancel" hidden>Düzenlemeden vazgeç</button>
+  <p id="msg" role="status">Stok yükleniyor…</p>
+</form>
+<main>
+  <div class="tools">
+    <input type="search" id="q" placeholder="Ara: 205 55 16 veya marka" aria-label="Stokta ara">
+    <div class="seg">
+      <label><input type="radio" name="f" value="" checked><span>Tümü</span></label>
+      <label><input type="radio" name="f" value="Yazlık"><span>Yazlık</span></label>
+      <label><input type="radio" name="f" value="Kışlık"><span>Kışlık</span></label>
+      <label><input type="radio" name="f" value="4 Mevsim"><span>4 Mevsim</span></label>
+    </div>
+  </div>
+  <ul id="list"></ul>
+  <div class="empty" id="empty">Girdiğiniz lastikler burada listelenecek.</div>
+</main>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// Supabase'den kopyaladığınız iki bilgiyi tırnakların içine yapıştırın.
+const SUPABASE_URL='https://znoyoedqyllcetuyuydr.supabase.co';
+const SUPABASE_KEY='sb_publishable_N63ZTzgKnwvDvaN3MiecHQ_3_zplEWF';
+const $=id=>document.getElementById(id);
+const form=$('form'),list=$('list');
+let sb=null,items=[],loaded=false,editing=null,confirming=null;
+const busy=new Set();
+let admin=false,view='musteri',failed=false,unlocked=false;
+function show(){
+  view=unlocked?'yonetim':'musteri';
+  const m=view==='musteri';
+  document.body.classList.toggle('musteri',m);
+  form.hidden=m;$('totalbox').hidden=m;$('nav').hidden=false;
+  $('sub').textContent=m?'Aradığınız çıkma lastiği ölçüsüne göre bulun':'Çıkma lastik stoğu';
+  $('q').placeholder=m?'Lastik ölçünüz: 205 55 16':'Ara: 205 55 16 veya marka';
+  document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
+  render();
+}
+const brands=['Lassa','Petlas','Michelin','Bridgestone','Goodyear','Continental','Pirelli','Hankook','Dunlop','Kumho','Falken','Nokian'];
+
+function say(t,err){$('msg').textContent=t;$('msg').className=err?'err':''}
+function failText(e){return 'Kaydedilemedi. İnternetinizi kontrol edip tekrar deneyin.'}
+const norm=s=>String(s).toLocaleLowerCase('tr').replace(/[\/\sr.\-]+/g,'');
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function btn(text,label,fn,cls){const b=el('button',cls,text);b.type='button';b.setAttribute('aria-label',label);b.onclick=fn;return b}
+const olcu=d=>d.en+(d.yanak?'/'+d.yanak:'')+' R'+d.jant+(d.ticari?' C':'');
+
+function render(){
+  const q=$('q').value,season=document.querySelector('input[name=f]:checked').value;
+  const words=q.toLocaleLowerCase('tr').trim(),m=view==='musteri';
+  const shown=items.filter(d=>{
+    if(m&&!Number(d.adet))return false;
+    if(season&&d.mevsim!==season)return false;
+    if(!words)return true;
+    const yer=m?'':(d.raf||'');
+    const hay=norm(olcu(d)+d.marka+yer);
+    return hay.includes(norm(words))||words.split(/\s+/).every(w=>(olcu(d)+' '+d.marka+' '+yer).toLocaleLowerCase('tr').includes(w));
+  }).sort((a,b)=>olcu(a).localeCompare(olcu(b),'tr',{numeric:true})||String(a.marka).localeCompare(String(b.marka),'tr'));
+
+  $('total').textContent=loaded?items.reduce((s,d)=>s+(Number(d.adet)||0),0):'–';
+  $('kinds').textContent=words||season?'adet · listede '+shown.reduce((s,d)=>s+(Number(d.adet)||0),0):'adet lastik';
+  list.textContent='';
+  for(const d of shown){
+    const li=el('li',Number(d.adet)?'':'zero'),info=el('div'),acts=el('div','acts'),off=busy.has(d.id);
+    info.append(el('div','olcu',olcu(d)),el('div','marka',d.marka));
+    const meta=el('div','meta');meta.append(el('span','tag',d.mevsim),document.createTextNode(m?'Stokta var':(d.raf?'Yer: '+d.raf:'')+(Number(d.adet)?'':' Tükendi')));
+    info.append(meta);
+    if(m){
+      li.append(info);list.append(li);continue;
+    }
+    if(confirming===d.id){
+      acts.append(el('span','meta','Bu kayıt silinsin mi?'),btn('Evet, sil','Kaydı sil',()=>remove(d.id),'danger'),btn('Vazgeç','Silmekten vazgeç',()=>{confirming=null;render()}));
+    }else{
+      const minus=btn('−','Bir adet düş (satıldı)',()=>change(d,-1)),plus=btn('+','Bir adet ekle',()=>change(d,1));
+      minus.disabled=off||!Number(d.adet);plus.disabled=off;
+      acts.append(minus,el('span','qty',d.adet),plus,btn('Düzenle','Kaydı düzenle',()=>edit(d)),btn('Sil','Kaydı sil',()=>{confirming=d.id;render()}));
+    }
+    li.append(info,acts);list.append(li);
+  }
+  $('empty').hidden=shown.length>0;
+  $('empty').textContent=failed?'Stoğa şu an ulaşılamıyor.':!loaded?'Stok yükleniyor…':m?(words||season?'Aradığınız lastik şu an stokta görünmüyor. Dükkanda sorabilirsiniz.':'Şu an listelenecek lastik yok.'):items.length?'Aramanıza uyan lastik yok.':'Stok boş. İlk lastiği "Lastik girişi" bölümünden ekleyin.';
+  const all=[...new Set([...brands,...items.map(d=>d.marka)])];
+  $('markalar').replaceChildren(...all.map(b=>{const o=el('option');o.value=b;return o}));
+}
+
+async function change(d,n){
+  if(busy.has(d.id))return;
+  busy.add(d.id);render();
+  try{ok(await sb.from('lastikler').update({adet:Math.max(0,(Number(d.adet)||0)+n)}).eq('id',d.id).select().single());await load()}
+  catch(e){say(failText(e),true)}
+  busy.delete(d.id);render();
+}
+async function remove(id){
+  confirming=null;
+  try{ok(await sb.from('lastikler').delete().eq('id',id).select().single());await load();if(editing===id)reset();say('Kayıt silindi.')}
+  catch(e){say(failText(e),true)}
+  render();
+}
+function edit(d){
+  editing=d.id;
+  for(const k of ['en','yanak','jant','marka','adet','raf'])$(k).value=d[k]??'';
+  $('ticari').checked=!!d.ticari;
+  const r=[...form.elements.mevsim].find(x=>x.value===d.mevsim);if(r)r.checked=true;
+  $('ftitle').textContent='Kaydı düzenle';$('save').textContent='Değişikliği kaydet';$('cancel').hidden=false;
+  say('');form.scrollIntoView({behavior:'smooth'});
+}
+function reset(){
+  editing=null;form.reset();
+  $('ftitle').textContent='Lastik girişi';$('save').textContent='Stoğa ekle';$('cancel').hidden=true;
+}
+$('cancel').onclick=()=>{reset();say('')};
+form.onsubmit=async ev=>{
+  ev.preventDefault();
+  if(!sb||!unlocked)return;
+  const d={en:$('en').value.trim(),yanak:$('yanak').value.trim(),jant:$('jant').value.trim(),ticari:$('ticari').checked,
+    mevsim:form.elements.mevsim.value,marka:$('marka').value.trim(),adet:Math.max(0,parseInt($('adet').value,10)||0),raf:$('raf').value.trim()};
+  if(!d.en||!d.jant)return say('Ölçüde genişlik ve jant gerekli.',true);
+  if(!d.mevsim)return say('Mevsimi seçin.',true);
+  if(!d.marka)return say('Markayı yazın.',true);
+  $('save').disabled=true;say('Kaydediliyor…');
+  const id=editing;
+  try{
+    ok(id?await sb.from('lastikler').update(d).eq('id',id).select().single():await sb.from('lastikler').insert(d).select().single());
+    await load();
+    reset();say((id?'Güncellendi: ':'Eklendi: ')+olcu(d)+' '+d.marka);
+  }catch(e){say(failText(e),true)}
+  $('save').disabled=false;
+};
+$('q').oninput=render;
+function closeLock(){$('lock').hidden=true;$('pin').value='';$('pinmsg').textContent=''}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{
+  if(b.dataset.v==='musteri'){unlocked=false;confirming=null;reset();closeLock();say('');show();if(sb){sb.auth.signOut();load()}}
+  else if(!unlocked){$('lock').hidden=false;$('mail').focus()}
+});
+$('nolock').onclick=closeLock;
+function ok(res){if(res.error)throw res.error;return res.data}
+async function load(){
+  const asAdmin=unlocked;
+  const cols='id,en,yanak,jant,ticari,mevsim,marka,adet'+(asAdmin?',raf':'');
+  try{
+    let all=[];
+    for(let from=0;;from+=1000){
+      const page=ok(await sb.from('lastikler').select(cols).order('id').range(from,from+999));
+      all=all.concat(page);
+      if(page.length<1000)break;
+    }
+    if(asAdmin!==unlocked)return;
+    items=all;loaded=true;failed=false;$('save').disabled=false;
+  }catch(e){failed=true}
+  render();
+}
+$('lock').onsubmit=async ev=>{
+  ev.preventDefault();
+  if(!sb){$('pinmsg').textContent='Site henüz veritabanına bağlanmadı.';return}
+  $('pinmsg').textContent='Kontrol ediliyor…';
+  const {error}=await sb.auth.signInWithPassword({email:$('mail').value.trim(),password:$('pin').value});
+  $('pin').value='';
+  if(error){$('pinmsg').textContent='E-posta veya şifre yanlış.';return}
+  const {data}=await sb.rpc('yonetici_mi');
+  if(!data){await sb.auth.signOut();$('pinmsg').textContent='Bu hesap yönetici değil.';return}
+  unlocked=true;loaded=false;items=[];closeLock();say('');show();load();
+};
+show();
+if(window.supabase&&SUPABASE_URL.startsWith('https://')){
+  // Oturum saklanmaz: yönetime her girişte şifre sorulur.
+  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false}});
+  load();
+  setInterval(()=>{if(!unlocked&&!document.hidden)load()},60000);
+}else{failed=true;render()}
+</script>
+</body>
+</html>
